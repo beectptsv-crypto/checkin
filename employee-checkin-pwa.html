@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ລະບົບເຊັກອິນພະນັກງານ</title>
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="ເຊັກອິນ">
+<meta name="description" content="ລະບົບເຊັກອິນພະນັກງານ">
+<meta name="theme-color" content="#0F4C81">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ເຊັກອິນ">
+<meta name="msapplication-TileColor" content="#0F4C81">
+<meta name="msapplication-tap-highlight" content="no">
+
+<!-- PWA Manifest (inline as data URL) -->
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22ລະບົບເຊັກອິນພະນັກງານ%22,
+  %22short_name%22:%22ເຊັກອິນ%22,
+  %22description%22:%22Employee Check-in System%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22orientation%22:%22portrait%22,
+  %22background_color%22:%22%230F4C81%22,
+  %22theme_color%22:%22%230F4C81%22,
+  %22icons%22:[{
+    %22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230F4C81' rx='24'/%3E%3Cpath fill='white' d='M96 96c18.9 0 34-15.1 34-34S114.9 28 96 28 62 43.1 62 62s15.1 34 34 34zm0 17c-22.7 0-68 11.4-68 34v17h136v-17c0-22.6-45.3-34-68-34z'/%3E%3C/svg%3E%22,
+    %22sizes%22:%22192x192%22,
+    %22type%22:%22image/svg+xml%22,
+    %22purpose%22:%22any maskable%22
+  }]
+}">
+
+<!-- Apple Touch Icon (inline SVG as data URL) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%230F4C81' rx='20'/><path fill='white' d='M90 90c17.7 0 32-14.3 32-32S107.7 26 90 26 58 40.3 58 58s14.3 32 32 32zm0 16c-21.3 0-64 10.7-64 32v16h128v-16c0-21.3-42.7-32-64-32z'/></svg>">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0F4C81;
+    --primary-light: #1A6DB5;
+    --primary-dark: #0A3560;
+    --accent: #00B4D8;
+    --accent-light: #90E0EF;
+    --success: #2D9D78;
+    --success-light: #D4EDE5;
+    --danger: #C0392B;
+    --danger-light: #FDECEA;
+    --warning: #E67E22;
+    --warning-light: #FEF0E3;
+    --bg: #F0F4F8;
+    --surface: #FFFFFF;
+    --surface2: #F7FAFC;
+    --border: #DDE3EA;
+    --text: #1A2332;
+    --text2: #4A5568;
+    --text3: #718096;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Lao', 'Noto Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+    /* iPhone safe area */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  /* PWA Install Banner */
+  #install-banner {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--primary);
+    color: white;
+    padding: 0.85rem 1.25rem calc(0.85rem + env(safe-area-inset-bottom));
+    z-index: 999;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  #install-banner.show { display: flex; }
+  #install-banner .install-text { flex: 1; font-size: 0.85rem; }
+  #install-banner .install-text strong { display: block; font-size: 0.95rem; }
+  #btn-install {
+    background: white;
+    color: var(--primary);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.875rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #btn-dismiss-install {
+    background: none; border: none; color: rgba(255,255,255,0.7);
+    font-size: 1.3rem; cursor: pointer; padding: 0 0.25rem; line-height: 1;
+  }
+
+  /* ===== LOGIN ===== */
+  #login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+    padding: 1rem;
+  }
+  .login-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-md);
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .login-logo .icon {
+    width: 64px; height: 64px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+  }
+  .login-logo .icon svg { fill: white; }
+  .login-logo h1 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+  .login-logo p { font-size: 0.875rem; color: var(--text3); margin-top: 0.25rem; }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--text2); margin-bottom: 0.4rem; }
+  .form-group input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--primary); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: white; width: 100%; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #247A5E; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #A93226; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    font-size: 0.85rem;
+    padding: 0.4rem 0.9rem;
+  }
+  .btn-outline:hover { background: var(--bg); }
+  .error-msg {
+    background: var(--danger-light);
+    color: var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .hint-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-top: 1.25rem;
+    font-size: 0.8rem;
+    color: var(--text3);
+  }
+  .hint-box strong { color: var(--text2); display: block; margin-bottom: 0.3rem; }
+
+  /* ===== APP SHELL ===== */
+  #app-page { display: none; min-height: 100vh; flex-direction: column; }
+
+  /* NAVBAR */
+  .navbar {
+    background: var(--primary);
+    color: white;
+    padding: 0 1.5rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .navbar-brand { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.6rem; }
+  .navbar-brand svg { fill: white; }
+  .navbar-right { display: flex; align-items: center; gap: 1rem; }
+  .user-badge {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .user-badge .role-tag {
+    background: var(--accent);
+    border-radius: 10px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .btn-logout {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    border-radius: var(--radius-sm);
+    padding: 0.3rem 0.8rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 1.5rem;
+    gap: 0;
+  }
+  .nav-tab {
+    padding: 0.85rem 1.2rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--primary); }
+  .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 1.5rem; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  /* CHECKIN VIEW */
+  .checkin-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .checkin-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .checkin-header .date-label { font-size: 0.85rem; opacity: 0.85; margin-bottom: 0.25rem; }
+  .checkin-header .clock { font-size: 2.5rem; font-weight: 700; letter-spacing: 2px; font-family: 'Noto Sans', monospace; }
+  .checkin-header .date { font-size: 1rem; opacity: 0.9; margin-top: 0.25rem; }
+  .checkin-body { padding: 1.5rem; }
+
+  .status-banner {
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .status-banner.checked-in { background: var(--success-light); color: var(--success); }
+  .status-banner.checked-out { background: var(--danger-light); color: var(--danger); }
+  .status-banner.not-started { background: #EEF2FF; color: #5C6BC0; }
+
+  .info-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .info-box {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+  }
+  .info-box .label { font-size: 0.75rem; color: var(--text3); margin-bottom: 0.2rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .info-box .value { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+  .info-box .value.success { color: var(--success); }
+  .info-box .value.danger { color: var(--danger); }
+  .info-box .value.muted { color: var(--text3); font-weight: 400; }
+
+  .location-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .location-box svg { flex-shrink: 0; }
+
+  .checkin-actions { display: flex; gap: 0.75rem; }
+  .checkin-actions .btn { flex: 1; padding: 0.85rem; font-size: 1rem; }
+
+  /* HISTORY VIEW */
+  .history-filters {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .history-filters select, .history-filters input[type="date"] {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text);
+    outline: none;
+  }
+  .history-filters select:focus, .history-filters input[type="date"]:focus { border-color: var(--primary); }
+
+  .record-table { width: 100%; border-collapse: collapse; }
+  .record-table th {
+    background: var(--surface2);
+    padding: 0.7rem 1rem;
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .record-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .record-table tr:last-child td { border-bottom: none; }
+  .record-table tr:hover td { background: var(--surface2); }
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .badge-success { background: var(--success-light); color: var(--success); }
+  .badge-warning { background: var(--warning-light); color: var(--warning); }
+  .badge-danger { background: var(--danger-light); color: var(--danger); }
+  .badge-info { background: #EEF2FF; color: #5C6BC0; }
+
+  /* ADMIN VIEW */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow);
+    border-left: 4px solid;
+  }
+  .stat-card.blue { border-color: var(--primary); }
+  .stat-card.green { border-color: var(--success); }
+  .stat-card.orange { border-color: var(--warning); }
+  .stat-card.red { border-color: var(--danger); }
+  .stat-card .s-label { font-size: 0.78rem; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+  .stat-card .s-value { font-size: 1.75rem; font-weight: 700; color: var(--text); }
+  .stat-card .s-sub { font-size: 0.78rem; color: var(--text3); margin-top: 0.1rem; }
+
+  .section-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .section-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-header h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .section-body { padding: 1.25rem; }
+
+  /* MANAGE USERS */
+  .user-list-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .user-list-item:last-child { border-bottom: none; }
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .user-avatar.admin { background: var(--warning); }
+  .user-info { flex: 1; }
+  .user-info .name { font-weight: 600; font-size: 0.9rem; }
+  .user-info .username { font-size: 0.78rem; color: var(--text3); }
+  .user-actions { display: flex; gap: 0.5rem; }
+
+  /* ADD USER FORM */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 1rem;
+  }
+  .modal-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--shadow-md);
+  }
+  .modal-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; }
+  .modal-footer { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+  .modal-footer .btn { flex: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text3);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 0.75rem; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .navbar { padding: 0 1rem; }
+    .content { padding: 1rem; }
+    .checkin-header .clock { font-size: 2rem; }
+    .info-row { flex-direction: column; }
+    .checkin-actions { flex-direction: column; }
+    .nav-tab { font-size: 0.8rem; padding: 0.75rem 0.9rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .record-table th, .record-table td { padding: 0.6rem 0.7rem; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PWA Install Banner -->
+<div id="install-banner">
+  <div class="install-text">
+    <strong>📲 ຕິດຕັ້ງແອັບ</strong>
+    ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ ໃຊ້ໄດ້ຄ້າຍ native app
+  </div>
+  <button id="btn-install">ຕິດຕັ້ງ</button>
+  <button id="btn-dismiss-install" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">
+        <svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
+      </div>
+      <h1>ລະບົບເຊັກອິນ</h1>
+      <p>ພະນັກງານ — Employee Check-in System</p>
+    </div>
+    <div id="login-error" class="error-msg">ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ</div>
+    <div class="form-group">
+      <label>ຊື່ຜູ້ໃຊ້</label>
+      <input type="text" id="login-username" placeholder="ປ້ອນຊື່ຜູ້ໃຊ້..." autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>ລະຫັດຜ່ານ</label>
+      <input type="password" id="login-password" placeholder="ປ້ອນລະຫັດຜ່ານ..." autocomplete="current-password">
+    </div>
+    <label id="remember-label" style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;cursor:pointer;user-select:none;font-size:0.875rem;color:var(--text2)">
+      <span id="remember-box" onclick="toggleRemember()" style="width:20px;height:20px;border:2px solid var(--primary);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;background:var(--primary)"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+      ຈື່ບັນຊີ (ບໍ່ຕ້ອງ login ຄັ້ງຕໍ່ໄປ)
+    </label>
+    <button class="btn btn-primary" onclick="doLogin()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+      ເຂົ້າສູ່ລະບົບ
+    </button>
+  </div>
+</div>
+
+<!-- APP PAGE -->
+<div id="app-page">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
+      ລະບົບເຊັກອິນ
+    </div>
+    <div class="navbar-right">
+      <div class="user-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
+        <span id="nav-username">-</span>
+        <span class="role-tag" id="nav-role">-</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">ອອກ</button>
+    </div>
+  </nav>
+
+  <!-- Tabs -->
+  <div class="nav-tabs" id="nav-tabs"></div>
+
+  <!-- Content -->
+  <div class="content" id="main-content"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" style="display:none;" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card" id="modal-body"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const DEFAULT_USERS = [
+  { id: 'u1', name: 'ສຸລິຍາ ວົງສາ', username: 'admin', password: 'admin123', role: 'admin' },
+  { id: 'u2', name: 'ສຸວັນ ພົມມະ', username: 'souvan', password: '1234', role: 'employee' },
+  { id: 'u3', name: 'ຄຳລາ ສີດາລາດ', username: 'khamla', password: '1234', role: 'employee' },
+  { id: 'u4', name: 'ບຸນມີ ດວງດີ', username: 'bounmy', password: '1234', role: 'employee' },
+];
+
+function getUsers() {
+  const s = localStorage.getItem('emp_users');
+  if (!s) { localStorage.setItem('emp_users', JSON.stringify(DEFAULT_USERS)); return DEFAULT_USERS; }
+  return JSON.parse(s);
+}
+function saveUsers(u) { localStorage.setItem('emp_users', JSON.stringify(u)); }
+
+function getRecords() {
+  const s = localStorage.getItem('emp_records');
+  return s ? JSON.parse(s) : [];
+}
+function saveRecords(r) { localStorage.setItem('emp_records', JSON.stringify(r)); }
+
+// ===== GEOFENCE CONFIG =====
+const OFFICE_LAT = 18.01720;
+const OFFICE_LNG = 102.63662;
+const GEOFENCE_RADIUS = 50; // metres
+
+function calcDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371000; // Earth radius in metres
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function isInGeofence(lat, lng) {
+  return calcDistance(lat, lng, OFFICE_LAT, OFFICE_LNG) <= GEOFENCE_RADIUS;
+}
+
+// ===== STATE =====
+let currentUser = null;
+let clockInterval = null;
+let currentTab = 'checkin';
+let rememberMe = true; // default: ຈື່ບັນຊີ
+
+// ===== REMEMBER ME =====
+function toggleRemember() {
+  rememberMe = !rememberMe;
+  const box = document.getElementById('remember-box');
+  if (rememberMe) {
+    box.style.background = 'var(--primary)';
+    box.style.borderColor = 'var(--primary)';
+    box.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  } else {
+    box.style.background = 'var(--surface)';
+    box.style.borderColor = 'var(--border)';
+    box.innerHTML = '';
+  }
+}
+
+// ===== AUTH =====
+function enterApp(user) {
+  currentUser = user;
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app-page').style.display = 'flex';
+  document.getElementById('nav-username').textContent = user.name;
+  document.getElementById('nav-role').textContent = user.role === 'admin' ? 'Admin' : 'ພະນັກງານ';
+  setupTabs();
+  renderTab('checkin');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value.trim();
+  const users = getUsers();
+  const user = users.find(x => x.username === u && x.password === p);
+  if (!user) {
+    document.getElementById('login-error').style.display = 'block';
+    return;
+  }
+  if (rememberMe) {
+    // Save id + username + password as backup lookup
+    localStorage.setItem('emp_remembered', JSON.stringify({ id: user.id, username: user.username, password: user.password }));
+  } else {
+    localStorage.removeItem('emp_remembered');
+  }
+  enterApp(user);
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('login-username').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  localStorage.removeItem('emp_remembered');
+  currentUser = null;
+  if (clockInterval) clearInterval(clockInterval);
+  document.getElementById('app-page').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  // Reset remember checkbox
+  rememberMe = false;
+  const box = document.getElementById('remember-box');
+  if (box) { box.style.background = 'var(--surface)'; box.style.borderColor = 'var(--border)'; box.innerHTML = ''; }
+}
+
+// ===== TABS =====
+function setupTabs() {
+  const tabs = currentUser.role === 'admin'
+    ? [
+        { id: 'checkin', label: 'ເຊັກອິນ', icon: '✓' },
+        { id: 'history', label: 'ປະຫວັດ', icon: '📋' },
+        { id: 'admin', label: 'Dashboard', icon: '📊' },
+        { id: 'schedule', label: 'ກຳນົດເວລາ', icon: '⏰' },
+        { id: 'summary', label: 'ສະຫຼຸບ', icon: '📈' },
+        { id: 'users', label: 'ຈັດການຜູ້ໃຊ້', icon: '👥' },
+      ]
+    : [
+        { id: 'checkin', label: 'ເຊັກອິນ', icon: '✓' },
+        { id: 'history', label: 'ປະຫວັດຂອງຂ້ອຍ', icon: '📋' },
+      ];
+  const tabsEl = document.getElementById('nav-tabs');
+  tabsEl.innerHTML = tabs.map(t =>
+    `<div class="nav-tab ${t.id === currentTab ? 'active' : ''}" onclick="renderTab('${t.id}')">${t.icon} ${t.label}</div>`
+  ).join('');
+}
+
+function renderTab(tab) {
+  currentTab = tab;
+  if (clockInterval) clearInterval(clockInterval);
+  // Stop GPS watch when leaving checkin tab
+  if (tab !== 'checkin') {
+    if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+    if (gpsRetryTimer) { clearTimeout(gpsRetryTimer); gpsRetryTimer = null; }
+  }
+  setupTabs();
+  const content = document.getElementById('main-content');
+  if (tab === 'checkin') renderCheckin(content);
+  else if (tab === 'history') renderHistory(content);
+  else if (tab === 'admin') renderAdmin(content);
+  else if (tab === 'schedule') renderSchedule(content);
+  else if (tab === 'summary') renderSummary(content);
+  else if (tab === 'users') renderUsers(content);
+}
+
+// ===== HELPERS =====
+function fmtTime(ts) {
+  if (!ts) return '-';
+  return new Date(ts).toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+function fmtDate(ts) {
+  if (!ts) return '-';
+  return new Date(ts).toLocaleDateString('lo-LA', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+function fmtDateShort(ts) {
+  if (!ts) return '-';
+  const d = new Date(ts);
+  return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+}
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function calcDuration(inTs, outTs) {
+  if (!inTs || !outTs) return '-';
+  const diff = outTs - inTs;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return `${h}ຊມ ${m}ນທ`;
+}
+
+// ===== CHECKIN =====
+let lastLocation = null;
+let gpsWatchId = null;
+let gpsRetryTimer = null;
+
+function renderCheckin(el) {
+  const today = todayStr();
+  const records = getRecords();
+  const todayRec = records.find(r => r.userId === currentUser.id && r.date === today);
+
+  el.innerHTML = `
+    <div class="checkin-card">
+      <div class="checkin-header">
+        <div class="date-label">ສະບາຍດີ, ${currentUser.name}</div>
+        <div class="clock" id="live-clock">--:--:--</div>
+        <div class="date" id="live-date">-</div>
+      </div>
+      <div class="checkin-body">
+        <div id="status-banner"></div>
+        <div class="info-row">
+          <div class="info-box">
+            <div class="label">ເວລາເຂົ້າ</div>
+            <div class="value success" id="ci-in">${todayRec ? fmtTime(todayRec.checkIn) : '-'}</div>
+          </div>
+          <div class="info-box">
+            <div class="label">ເວລາອອກ</div>
+            <div class="value danger" id="ci-out">${todayRec && todayRec.checkOut ? fmtTime(todayRec.checkOut) : '-'}</div>
+          </div>
+          <div class="info-box">
+            <div class="label">ໄລຍະເວລາ</div>
+            <div class="value" id="ci-dur">${todayRec ? calcDuration(todayRec.checkIn, todayRec.checkOut) : '-'}</div>
+          </div>
+        </div>
+        <div class="location-box" id="location-display">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#718096"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span id="loc-text" style="flex:1">ກຳລັງດຶງສະຖານທີ່...</span>
+          <button onclick="getLocation()" style="background:none;border:none;cursor:pointer;font-size:0.78rem;color:inherit;opacity:0.7;padding:0 0.25rem" title="ກົດເພື່ອໂຫຼດ GPS ໃໝ່">🔄</button>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text3);text-align:center;margin-bottom:0.75rem">📌 ຈຸດຫ້ອງການ: 18.01720, 102.63662 — ລັດສະໝີ 50 ແມັດ</div>
+        <div class="checkin-actions" id="ci-actions"></div>
+      </div>
+    </div>
+  `;
+
+  updateClock();
+  clockInterval = setInterval(updateClock, 1000);
+  updateCheckinUI(todayRec);
+  getLocation();
+}
+
+function updateClock() {
+  const now = new Date();
+  const c = document.getElementById('live-clock');
+  const d = document.getElementById('live-date');
+  if (c) c.textContent = now.toLocaleTimeString('lo-LA');
+  if (d) d.textContent = fmtDate(now);
+}
+
+function updateCheckinUI(rec) {
+  const banner = document.getElementById('status-banner');
+  const actions = document.getElementById('ci-actions');
+  const inZone = lastLocation && isInGeofence(lastLocation.lat, lastLocation.lng);
+  const disabledAttr = (!lastLocation || !inZone) ? 'disabled style="opacity:0.45;cursor:not-allowed"' : '';
+  const noGpsNote = !lastLocation
+    ? `<div style="font-size:0.78rem;color:var(--warning);margin-top:0.5rem;text-align:center">⏳ ລໍຖ້າ GPS...</div>`
+    : !inZone
+    ? `<div style="font-size:0.78rem;color:var(--danger);margin-top:0.5rem;text-align:center">🚫 ຢູ່ນອກເຂດ — ບໍ່ສາມາດດຳເນີນການໄດ້</div>`
+    : '';
+  if (!rec) {
+    banner.className = 'status-banner not-started';
+    banner.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="#5C6BC0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg> ຍັງບໍ່ໄດ້ເຊັກອິນ`;
+    actions.innerHTML = `<div style="width:100%"><button class="btn btn-success" ${disabledAttr} onclick="doCheckin()"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> ເຊັກອິນ</button>${noGpsNote}</div>`;
+  } else if (!rec.checkOut) {
+    banner.className = 'status-banner checked-in';
+    banner.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="#2D9D78"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> ກຳລັງເຮັດວຽກ — ເຊັກອິນ ${fmtTime(rec.checkIn)}`;
+    actions.innerHTML = `<div style="width:100%"><button class="btn btn-danger" ${disabledAttr} onclick="doCheckout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg> ເຊັກເອົ້າ</button>${noGpsNote}</div>`;
+  } else {
+    banner.className = 'status-banner checked-out';
+    banner.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="#C0392B"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg> ເສັດການເຮັດວຽກ — ອອກ ${fmtTime(rec.checkOut)}`;
+    actions.innerHTML = `<div style="width:100%;text-align:center;color:var(--text3);font-size:0.875rem;padding:0.5rem 0;">✓ ເສັດສຳລັບວັນນີ້ — ຂໍໃຫ້ພັກຜ່ອນໃຫ້ດີ!</div>`;
+  }
+}
+
+function onGpsSuccess(pos) {
+  lastLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) };
+  const dist = Math.round(calcDistance(lastLocation.lat, lastLocation.lng, OFFICE_LAT, OFFICE_LNG));
+  const inside = dist <= GEOFENCE_RADIUS;
+  const locBox = document.getElementById('location-display');
+  const locText = document.getElementById('loc-text');
+  if (locBox) {
+    locBox.style.background = inside ? 'var(--success-light)' : 'var(--danger-light)';
+    locBox.style.borderColor = inside ? 'var(--success)' : 'var(--danger)';
+    locBox.style.color = inside ? 'var(--success)' : 'var(--danger)';
+  }
+  if (locText) locText.innerHTML = inside
+    ? `✅ ຢູ່ໃນເຂດ — ຫ່າງຈາກຫ້ອງການ ${dist}ມ (±${lastLocation.acc}ມ)`
+    : `🚫 ຢູ່ນອກເຂດ — ຫ່າງຈາກຫ້ອງການ ${dist}ມ (ຕ້ອງຢູ່ໃນ ${GEOFENCE_RADIUS}ມ)`;
+  const today = todayStr();
+  const records = getRecords();
+  const todayRec = records.find(r => r.userId === currentUser.id && r.date === today);
+  updateCheckinUI(todayRec);
+}
+
+function onGpsError(err) {
+  const locText = document.getElementById('loc-text');
+  const locBox = document.getElementById('location-display');
+  let msg = '';
+  if (err.code === 1) {
+    msg = '🔒 ກະລຸນາ ອະນຸຍາດ GPS ໃນ browser/ໂທລະສັບ ກ່ອນ';
+  } else if (err.code === 2) {
+    // POSITION_UNAVAILABLE — retry with low accuracy fallback
+    msg = '📡 ສັນຍານ GPS ອ່ອນ — ກຳລັງລອງໃໝ່...';
+    if (gpsRetryTimer) clearTimeout(gpsRetryTimer);
+    gpsRetryTimer = setTimeout(() => startGpsLowAccuracy(), 3000);
+  } else if (err.code === 3) {
+    // TIMEOUT — retry
+    msg = '⏱ GPS ໃຊ້ເວລານານ — ກຳລັງລອງໃໝ່...';
+    if (gpsRetryTimer) clearTimeout(gpsRetryTimer);
+    gpsRetryTimer = setTimeout(() => startGpsLowAccuracy(), 2000);
+  } else {
+    msg = 'ດຶງ GPS ບໍ່ສຳເລັດ — ກົດ 🔄 ເພື່ອລອງໃໝ່';
+  }
+  if (locBox) { locBox.style.background = 'var(--warning-light)'; locBox.style.borderColor = 'var(--warning)'; locBox.style.color = 'var(--warning)'; }
+  if (locText) locText.textContent = msg;
+  const today = todayStr();
+  const records = getRecords();
+  const todayRec = records.find(r => r.userId === currentUser.id && r.date === today);
+  updateCheckinUI(todayRec);
+}
+
+function startGpsLowAccuracy() {
+  // Fallback: lower accuracy, allow cached position up to 30s
+  navigator.geolocation.getCurrentPosition(onGpsSuccess, onGpsError,
+    { enableHighAccuracy: false, timeout: 20000, maximumAge: 30000 }
+  );
+}
+
+function getLocation() {
+  const locText = document.getElementById('loc-text');
+  const locBox = document.getElementById('location-display');
+  if (!navigator.geolocation) {
+    if (locText) locText.textContent = 'ບໍ່ຮອງຮັບ GPS ໃນ browser ນີ້';
+    return;
+  }
+  // Stop previous watch
+  if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+  if (gpsRetryTimer) { clearTimeout(gpsRetryTimer); gpsRetryTimer = null; }
+  lastLocation = null;
+  if (locBox) { locBox.style.background = ''; locBox.style.borderColor = ''; locBox.style.color = ''; }
+  if (locText) locText.textContent = '📡 ກຳລັງດຶງ GPS...';
+
+  // Try high accuracy first via watchPosition (works better on mobile)
+  gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      onGpsSuccess(pos);
+      // Once we have a good fix, stop watching to save battery
+      if (pos.coords.accuracy <= 100) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    },
+    onGpsError,
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+  );
+}
+
+function doCheckin() {
+  if (!lastLocation) {
+    alert('ກະລຸນາລໍຖ້າ GPS ກ່ອນ ຫຼື ອະນຸຍາດ GPS ໃນ browser');
+    return;
+  }
+  if (!isInGeofence(lastLocation.lat, lastLocation.lng)) {
+    const dist = Math.round(calcDistance(lastLocation.lat, lastLocation.lng, OFFICE_LAT, OFFICE_LNG));
+    alert(`🚫 ບໍ່ສາມາດເຊັກອິນໄດ້\nທ່ານຢູ່ຫ່າງຈາກຫ້ອງການ ${dist} ແມັດ\nຕ້ອງຢູ່ພາຍໃນ ${GEOFENCE_RADIUS} ແມັດ`);
+    return;
+  }
+  const records = getRecords();
+  const today = todayStr();
+  if (records.find(r => r.userId === currentUser.id && r.date === today)) return;
+  const rec = {
+    id: Date.now().toString(),
+    userId: currentUser.id,
+    userName: currentUser.name,
+    date: today,
+    checkIn: Date.now(),
+    checkOut: null,
+    locationIn: lastLocation ? { ...lastLocation } : null,
+    locationOut: null,
+  };
+  records.push(rec);
+  saveRecords(records);
+  document.getElementById('ci-in').textContent = fmtTime(rec.checkIn);
+  document.getElementById('ci-dur').textContent = '-';
+  updateCheckinUI(rec);
+}
+
+function doCheckout() {
+  if (!lastLocation) {
+    alert('ກະລຸນາລໍຖ້າ GPS ກ່ອນ ຫຼື ອະນຸຍາດ GPS ໃນ browser');
+    return;
+  }
+  if (!isInGeofence(lastLocation.lat, lastLocation.lng)) {
+    const dist = Math.round(calcDistance(lastLocation.lat, lastLocation.lng, OFFICE_LAT, OFFICE_LNG));
+    alert(`🚫 ບໍ່ສາມາດເຊັກເອົ້າໄດ້\nທ່ານຢູ່ຫ່າງຈາກຫ້ອງການ ${dist} ແມັດ\nຕ້ອງຢູ່ພາຍໃນ ${GEOFENCE_RADIUS} ແມັດ`);
+    return;
+  }
+  const records = getRecords();
+  const today = todayStr();
+  const idx = records.findIndex(r => r.userId === currentUser.id && r.date === today && !r.checkOut);
+  if (idx === -1) return;
+  records[idx].checkOut = Date.now();
+  records[idx].locationOut = lastLocation ? { ...lastLocation } : null;
+  saveRecords(records);
+  const rec = records[idx];
+  document.getElementById('ci-out').textContent = fmtTime(rec.checkOut);
+  document.getElementById('ci-dur').textContent = calcDuration(rec.checkIn, rec.checkOut);
+  updateCheckinUI(rec);
+}
+
+// ===== HISTORY =====
+function renderHistory(el) {
+  const records = getRecords();
+  const myRecs = currentUser.role === 'admin'
+    ? records
+    : records.filter(r => r.userId === currentUser.id);
+  const sorted = [...myRecs].sort((a, b) => b.checkIn - a.checkIn);
+
+  el.innerHTML = `
+    <div class="history-filters">
+      ${currentUser.role === 'admin' ? `
+        <select id="f-user" onchange="filterHistory()">
+          <option value="">ທຸກຄົນ</option>
+          ${getUsers().filter(u=>u.role==='employee').map(u=>`<option value="${u.id}">${u.name}</option>`).join('')}
+        </select>` : ''}
+      <input type="date" id="f-from" onchange="filterHistory()" title="ຈາກວັນທີ">
+      <input type="date" id="f-to" onchange="filterHistory()" title="ຫາວັນທີ">
+      <button class="btn-outline btn" onclick="clearFilter()">ລ້າງ</button>
+      <span style="margin-left:auto;font-size:0.85rem;color:var(--text3);" id="rec-count"></span>
+    </div>
+    <div class="section-card">
+      <div id="history-table-wrap"></div>
+    </div>
+  `;
+  renderHistoryTable(sorted);
+}
+
+function filterHistory() {
+  const fUser = document.getElementById('f-user')?.value || '';
+  const fFrom = document.getElementById('f-from')?.value || '';
+  const fTo = document.getElementById('f-to')?.value || '';
+  let recs = getRecords();
+  if (currentUser.role !== 'admin') recs = recs.filter(r => r.userId === currentUser.id);
+  if (fUser) recs = recs.filter(r => r.userId === fUser);
+  if (fFrom) recs = recs.filter(r => r.date >= fFrom);
+  if (fTo) recs = recs.filter(r => r.date <= fTo);
+  recs = recs.sort((a, b) => b.checkIn - a.checkIn);
+  renderHistoryTable(recs);
+}
+
+function clearFilter() {
+  if (document.getElementById('f-user')) document.getElementById('f-user').value = '';
+  if (document.getElementById('f-from')) document.getElementById('f-from').value = '';
+  if (document.getElementById('f-to')) document.getElementById('f-to').value = '';
+  filterHistory();
+}
+
+function renderHistoryTable(recs) {
+  const wrap = document.getElementById('history-table-wrap');
+  const cnt = document.getElementById('rec-count');
+  if (cnt) cnt.textContent = `ທັງໝົດ ${recs.length} ລາຍການ`;
+  if (!recs.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>ຍັງບໍ່ມີຂໍ້ມູນ</p></div>`;
+    return;
+  }
+  const showUser = currentUser.role === 'admin';
+  wrap.innerHTML = `
+    <div style="overflow-x:auto">
+    <table class="record-table">
+      <thead>
+        <tr>
+          ${showUser ? '<th>ພະນັກງານ</th>' : ''}
+          <th>ວັນທີ</th>
+          <th>ເຊັກອິນ</th>
+          <th>ເຊັກເອົາ</th>
+          <th>ໄລຍະ</th>
+          <th>GPS ອິນ</th>
+          <th>ສະຖານະ</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${recs.map(r => {
+          const status = !r.checkOut
+            ? `<span class="badge badge-info">ຍັງເຮັດວຽກ</span>`
+            : `<span class="badge badge-success">ສຳເລັດ</span>`;
+          const gps = r.locationIn
+            ? `<span style="font-size:0.78rem;color:var(--success)">✓ ${r.locationIn.lat.toFixed(4)}</span>`
+            : `<span style="font-size:0.78rem;color:var(--text3)">-</span>`;
+          return `<tr>
+            ${showUser ? `<td><b>${r.userName}</b></td>` : ''}
+            <td>${fmtDateShort(r.checkIn)}</td>
+            <td style="color:var(--success);font-weight:600">${fmtTime(r.checkIn)}</td>
+            <td style="color:var(--danger);font-weight:600">${r.checkOut ? fmtTime(r.checkOut) : '-'}</td>
+            <td>${calcDuration(r.checkIn, r.checkOut)}</td>
+            <td>${gps}</td>
+            <td>${status}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  `;
+}
+
+// ===== ADMIN =====
+function renderAdmin(el) {
+  const records = getRecords();
+  const users = getUsers().filter(u => u.role === 'employee');
+  const today = todayStr();
+  const todayRecs = records.filter(r => r.date === today);
+  const checkedInToday = todayRecs.filter(r => !r.checkOut).length;
+  const completedToday = todayRecs.filter(r => r.checkOut).length;
+  const totalToday = todayRecs.length;
+  const absent = users.length - totalToday;
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const monthRecs = records.filter(r => r.date.startsWith(thisMonth));
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="s-label">ພະນັກງານທັງໝົດ</div>
+        <div class="s-value">${users.length}</div>
+        <div class="s-sub">ຄົນ</div>
+      </div>
+      <div class="stat-card green">
+        <div class="s-label">ເຊັກອິນວັນນີ້</div>
+        <div class="s-value">${totalToday}</div>
+        <div class="s-sub">ກຳລັງເຮັດວຽກ: ${checkedInToday} | ສຳເລັດ: ${completedToday}</div>
+      </div>
+      <div class="stat-card red">
+        <div class="s-label">ຂາດ/ຍັງບໍ່ເຂົ້າ</div>
+        <div class="s-value">${absent < 0 ? 0 : absent}</div>
+        <div class="s-sub">ວັນນີ້</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="s-label">ເດືອນນີ້</div>
+        <div class="s-value">${monthRecs.length}</div>
+        <div class="s-sub">ລາຍການເຊັກອິນ</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <h3>📊 ສະຖານະພະນັກງານວັນນີ້ — ${fmtDate(Date.now())}</h3>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="record-table">
+          <thead>
+            <tr>
+              <th>ພະນັກງານ</th>
+              <th>ເວລາເຂົ້າ</th>
+              <th>ເວລາອອກ</th>
+              <th>ໄລຍະ</th>
+              <th>GPS</th>
+              <th>ສະຖານະ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => {
+              const rec = todayRecs.find(r => r.userId === u.id);
+              if (!rec) return `<tr>
+                <td><b>${u.name}</b></td>
+                <td>-</td><td>-</td><td>-</td><td>-</td>
+                <td><span class="badge badge-danger">ຂາດ/ບໍ່ເຂົ້າ</span></td>
+              </tr>`;
+              const gps = rec.locationIn ? `<span style="font-size:0.78rem;color:var(--success)">✓ GPS</span>` : '<span style="color:var(--text3)">-</span>';
+              const status = !rec.checkOut
+                ? `<span class="badge badge-info">ກຳລັງເຮັດວຽກ</span>`
+                : `<span class="badge badge-success">ສຳເລັດ</span>`;
+              return `<tr>
+                <td><b>${u.name}</b></td>
+                <td style="color:var(--success);font-weight:600">${fmtTime(rec.checkIn)}</td>
+                <td style="color:var(--danger);font-weight:600">${rec.checkOut ? fmtTime(rec.checkOut) : '-'}</td>
+                <td>${calcDuration(rec.checkIn, rec.checkOut)}</td>
+                <td>${gps}</td>
+                <td>${status}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ===== USERS =====
+function renderUsers(el) {
+  const users = getUsers();
+  el.innerHTML = `
+    <div class="section-card">
+      <div class="section-header">
+        <h3>👥 ຈັດການຜູ້ໃຊ້ (${users.length} ຄົນ)</h3>
+        <button class="btn btn-primary" style="padding:0.4rem 1rem;font-size:0.875rem" onclick="showAddUser()">+ ເພີ່ມຜູ້ໃຊ້</button>
+      </div>
+      <div class="section-body">
+        <div id="user-list">
+          ${users.map(u => `
+            <div class="user-list-item">
+              <div class="user-avatar ${u.role === 'admin' ? 'admin' : ''}">${u.name.charAt(0)}</div>
+              <div class="user-info">
+                <div class="name">${u.name} ${u.role === 'admin' ? '<span class="badge badge-warning">Admin</span>' : ''}</div>
+                <div class="username">@${u.username} — ${u.role === 'admin' ? 'ຜູ້ດູແລລະບົບ' : 'ພະນັກງານ'}</div>
+              </div>
+              <div class="user-actions">
+                ${u.id !== currentUser.id ? `<button class="btn btn-outline" onclick="deleteUser('${u.id}')">ລຶບ</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showAddUser() {
+  document.getElementById('modal-body').innerHTML = `
+    <h3>+ ເພີ່ມຜູ້ໃຊ້ໃໝ່</h3>
+    <div class="form-group">
+      <label>ຊື່ເຕັມ</label>
+      <input type="text" id="nu-name" placeholder="ເຊັ່ນ: ສົມສີ ດາວສ່ອງ">
+    </div>
+    <div class="form-group">
+      <label>ຊື່ຜູ້ໃຊ້</label>
+      <input type="text" id="nu-user" placeholder="ພິມຊື່ login...">
+    </div>
+    <div class="form-group">
+      <label>ລະຫັດຜ່ານ</label>
+      <input type="text" id="nu-pass" placeholder="ລະຫັດຜ່ານ...">
+    </div>
+    <div class="form-group">
+      <label>ຕຳແໜ່ງ</label>
+      <select id="nu-role" style="width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.65rem 0.9rem;font-family:inherit;font-size:0.95rem">
+        <option value="employee">ພະນັກງານ</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div id="nu-error" style="color:var(--danger);font-size:0.85rem;display:none;margin-bottom:0.5rem"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="addUser()">ບັນທຶກ</button>
+      <button class="btn btn-outline" onclick="closeModal()">ຍົກເລີກ</button>
+    </div>
+  `;
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function addUser() {
+  const name = document.getElementById('nu-name').value.trim();
+  const username = document.getElementById('nu-user').value.trim();
+  const password = document.getElementById('nu-pass').value.trim();
+  const role = document.getElementById('nu-role').value;
+  const errEl = document.getElementById('nu-error');
+  if (!name || !username || !password) { errEl.style.display = 'block'; errEl.textContent = 'ກະລຸນາຕື່ມຂໍ້ມູນໃຫ້ຄົບ'; return; }
+  const users = getUsers();
+  if (users.find(u => u.username === username)) { errEl.style.display = 'block'; errEl.textContent = 'ຊື່ຜູ້ໃຊ້ນີ້ມີຢູ່ແລ້ວ'; return; }
+  users.push({ id: Date.now().toString(), name, username, password, role });
+  saveUsers(users);
+  closeModal();
+  renderUsers(document.getElementById('main-content'));
+}
+
+function deleteUser(id) {
+  if (!confirm('ທ່ານຕ້ອງການລຶບຜູ້ໃຊ້ນີ້ແທ້ບໍ?')) return;
+  const users = getUsers().filter(u => u.id !== id);
+  saveUsers(users);
+  renderUsers(document.getElementById('main-content'));
+}
+
+// ===== SCHEDULE SETTINGS =====
+function getSchedule(userId) {
+  // If userId given, try per-user schedule first
+  if (userId) {
+    const s = localStorage.getItem('emp_schedule_' + userId);
+    if (s) return JSON.parse(s);
+  }
+  // Fall back to global schedule
+  const s = localStorage.getItem('emp_schedule');
+  return s ? JSON.parse(s) : {
+    checkInTime: '08:00',
+    checkOutTime: '17:00',
+    offDays: ['0', '6'] // 0=Sunday, 6=Saturday
+  };
+}
+function saveSchedule(sc, userId) {
+  if (userId) {
+    localStorage.setItem('emp_schedule_' + userId, JSON.stringify(sc));
+  } else {
+    localStorage.setItem('emp_schedule', JSON.stringify(sc));
+  }
+}
+
+const DAY_NAMES = ['ອາທິດ','ຈັນ','ອັງຄານ','ພຸດ','ພະຫັດ','ສຸກ','ເສົາ'];
+
+function renderSchedule(el) {
+  const allUsers = getUsers();
+  const sc = getSchedule();
+  el.innerHTML = `
+    <div class="section-card">
+      <div class="section-header"><h3>⏰ ຕັ້ງຄ່າເວລາ / ວັນພັກ</h3></div>
+      <div class="section-body">
+
+        <div style="margin-bottom:1.25rem">
+          <label style="font-size:0.85rem;font-weight:700;color:var(--text2);display:block;margin-bottom:0.4rem">👤 ເລືອກຜູ້ໃຊ້</label>
+          <select id="sc-employee" onchange="onScheduleEmployeeChange()"
+            style="width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.65rem 0.9rem;font-size:0.95rem;font-family:inherit;color:var(--text);background:var(--surface);outline:none">
+            <option value="">🌐 ຕັ້ງຄ່າລວມ (default ທຸກຄົນ)</option>
+            ${allUsers.map(u => `<option value="${u.id}">${u.name}${u.role==='admin'?' 👑':''} (${u.username})</option>`).join('')}
+          </select>
+          <div style="font-size:0.78rem;color:var(--text3);margin-top:0.4rem">ການຕັ້ງຄ່າສ່ວນຕົວຈະ override ຄ່າລວມ</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem">
+          <div class="form-group" style="margin:0">
+            <label style="font-size:0.85rem;font-weight:700;color:var(--text2);display:block;margin-bottom:0.4rem">🟢 ເວລາເຂົ້າວຽກ</label>
+            <input type="time" id="sc-in" value="${sc.checkInTime}"
+              style="width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.65rem 0.9rem;font-size:1.1rem;font-family:inherit;color:var(--success);font-weight:700">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label style="font-size:0.85rem;font-weight:700;color:var(--text2);display:block;margin-bottom:0.4rem">🔴 ເວລາອອກວຽກ</label>
+            <input type="time" id="sc-out" value="${sc.checkOutTime}"
+              style="width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.65rem 0.9rem;font-size:1.1rem;font-family:inherit;color:var(--danger);font-weight:700">
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.25rem">
+          <label style="font-size:0.85rem;font-weight:700;color:var(--text2);display:block;margin-bottom:0.75rem">📅 ວັນພັກ <span style="font-weight:400;color:var(--text3)">(ເລືອກໄດ້ຫຼາຍວັນ)</span></label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            ${DAY_NAMES.map((d,i) => `
+              <label style="display:flex;align-items:center;gap:0.4rem;background:${sc.offDays.includes(String(i)) ? 'var(--warning-light)' : 'var(--surface2)'};border:1.5px solid ${sc.offDays.includes(String(i)) ? 'var(--warning)' : 'var(--border)'};border-radius:var(--radius-sm);padding:0.5rem 0.9rem;cursor:pointer;font-size:0.875rem;font-weight:600;transition:all 0.2s" id="day-lbl-${i}">
+                <input type="checkbox" id="day-${i}" value="${i}" ${sc.offDays.includes(String(i)) ? 'checked' : ''}
+                  onchange="updateDayStyle(${i})" style="display:none">
+                ${d}
+              </label>
+            `).join('')}
+          </div>
+          <div style="font-size:0.78rem;color:var(--text3);margin-top:0.5rem">ວັນທີ່ຕິກ = ວັນພັກ, ຈະບໍ່ຖືກນັບວ່າຂາດ — ສາມາດຕິກໄດ້ຫຼາຍກວ່າ 1 ວັນ</div>
+        </div>
+
+        <div id="sc-msg" style="display:none;border-radius:var(--radius-sm);padding:0.6rem 1rem;font-size:0.875rem;margin-bottom:0.75rem"></div>
+        <button class="btn btn-primary" style="width:auto;padding:0.7rem 2rem" onclick="saveScheduleSettings()">💾 ບັນທຶກການຕັ້ງຄ່າ</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <h3>📋 ຕາຕະລາງທຸກຄົນ</h3>
+        <span style="font-size:0.78rem;color:var(--text3)">ການຕັ້ງຄ່າທີ່ໃຊ້ຈິງຂອງແຕ່ລະຄົນ</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="record-table">
+          <thead>
+            <tr>
+              <th>ຊື່</th>
+              <th>ເຂົ້າວຽກ</th>
+              <th>ອອກວຽກ</th>
+              <th>ວັນພັກ</th>
+              <th>ປະເພດ</th>
+            </tr>
+          </thead>
+          <tbody id="sc-all-tbody">
+            ${renderAllScheduleRows()}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAllScheduleRows() {
+  const allUsers = getUsers();
+  if (!allUsers.length) return '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:2rem">ບໍ່ມີຂໍ້ມູນ</td></tr>';
+  return allUsers.map(u => {
+    const hasCust = !!localStorage.getItem('emp_schedule_' + u.id);
+    const sc = getSchedule(u.id);
+    const offTags = sc.offDays.length
+      ? sc.offDays.map(d => `<span style="display:inline-block;background:var(--warning-light);color:var(--warning);border-radius:10px;padding:0.1rem 0.55rem;font-size:0.75rem;font-weight:700;margin:0.1rem">${DAY_NAMES[parseInt(d)]}</span>`).join(' ')
+      : `<span style="color:var(--success);font-size:0.85rem">ບໍ່ມີ</span>`;
+    const typeBadge = hasCust
+      ? `<span class="badge badge-info">ສ່ວນຕົວ</span>`
+      : `<span class="badge" style="background:var(--surface2);color:var(--text3);border:1px solid var(--border)">ລວມ</span>`;
+    return `<tr>
+      <td>
+        <b>${u.name}</b>
+        <div style="font-size:0.75rem;color:var(--text3)">${u.username}${u.role==='admin'?' 👑':''}</div>
+      </td>
+      <td><span style="color:var(--success);font-weight:700">${sc.checkInTime}</span></td>
+      <td><span style="color:var(--danger);font-weight:700">${sc.checkOutTime}</span></td>
+      <td style="min-width:160px">${offTags}</td>
+      <td>${typeBadge}</td>
+    </tr>`;
+  }).join('');
+}
+
+function onScheduleEmployeeChange() {
+  const uid = document.getElementById('sc-employee').value;
+  const sc = getSchedule(uid || null);
+  document.getElementById('sc-in').value = sc.checkInTime;
+  document.getElementById('sc-out').value = sc.checkOutTime;
+  [0,1,2,3,4,5,6].forEach(i => {
+    const cb = document.getElementById(`day-${i}`);
+    if (!cb) return;
+    cb.checked = sc.offDays.includes(String(i));
+    updateDayStyle(i);
+  });
+}
+
+function renderScheduleInfo(sc, empName) {
+  const offNames = sc.offDays.map(d => DAY_NAMES[parseInt(d)]).join(', ') || 'ບໍ່ມີ';
+  const label = empName ? `👤 ${empName}` : '🌐 ລວມ (ທຸກຄົນ)';
+  return `
+    <div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.75rem;font-weight:600">ການຕັ້ງຄ່າສຳລັບ: <span style="color:var(--primary)">${label}</span></div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <div class="info-box"><div class="label">ເຂົ້າວຽກ</div><div class="value success">${sc.checkInTime}</div></div>
+      <div class="info-box"><div class="label">ອອກວຽກ</div><div class="value danger">${sc.checkOutTime}</div></div>
+      <div class="info-box" style="flex:2"><div class="label">ວັນພັກ</div><div class="value" style="font-size:0.875rem">${offNames}</div></div>
+    </div>
+  `;
+}
+
+function updateDayStyle(i) {
+  const cb = document.getElementById(`day-${i}`);
+  const lbl = document.getElementById(`day-lbl-${i}`);
+  if (cb.checked) {
+    lbl.style.background = 'var(--warning-light)';
+    lbl.style.borderColor = 'var(--warning)';
+  } else {
+    lbl.style.background = 'var(--surface2)';
+    lbl.style.borderColor = 'var(--border)';
+  }
+}
+
+function saveScheduleSettings() {
+  const inT = document.getElementById('sc-in').value;
+  const outT = document.getElementById('sc-out').value;
+  if (!inT || !outT) { showScMsg('ກະລຸນາຕື່ມເວລາໃຫ້ຄົບ', false); return; }
+  if (inT >= outT) { showScMsg('ເວລາເຂົ້າວຽກຕ້ອງໜ້ອຍກວ່າເວລາອອກວຽກ', false); return; }
+  const offDays = [0,1,2,3,4,5,6].filter(i => document.getElementById(`day-${i}`)?.checked).map(String);
+  const sc = { checkInTime: inT, checkOutTime: outT, offDays };
+  const uid = document.getElementById('sc-employee')?.value || null;
+  saveSchedule(sc, uid || null);
+  // Refresh summary table
+  const tbody = document.getElementById('sc-all-tbody');
+  if (tbody) tbody.innerHTML = renderAllScheduleRows();
+  showScMsg('✅ ບັນທຶກສຳເລັດແລ້ວ!', true);
+}
+
+function showScMsg(msg, ok) {
+  const el = document.getElementById('sc-msg');
+  if (!el) return;
+  el.style.display = 'block';
+  el.style.background = ok ? 'var(--success-light)' : 'var(--danger-light)';
+  el.style.color = ok ? 'var(--success)' : 'var(--danger)';
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+// ===== SUMMARY =====
+function renderSummary(el) {
+  const allUsers = getUsers();
+  const employees = allUsers.filter(u => u.role === 'employee');
+
+  // Default: current month
+  const now = new Date();
+  const defFrom = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+  const defTo = todayStr();
+
+  el.innerHTML = `
+    <div class="history-filters" style="margin-bottom:1rem">
+      <select id="sum-user" onchange="computeSummary()">
+        <option value="">ທຸກພະນັກງານ</option>
+        ${allUsers.map(u=>`<option value="${u.id}">${u.name}${u.role==='admin'?' (Admin)':''}</option>`).join('')}
+      </select>
+      <input type="date" id="sum-from" value="${defFrom}" onchange="computeSummary()">
+      <input type="date" id="sum-to" value="${defTo}" onchange="computeSummary()">
+      <button class="btn btn-outline btn" onclick="document.getElementById('sum-from').value='${defFrom}';document.getElementById('sum-to').value='${defTo}';computeSummary()">ເດືອນນີ້</button>
+    </div>
+    <div id="summary-content"></div>
+  `;
+  computeSummary();
+}
+
+function timeStrToMins(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h*60+m;
+}
+
+function computeSummary() {
+  const records = getRecords();
+  const allUsers = getUsers();
+  const users = allUsers.filter(u => u.role === 'employee');
+  const fUser = document.getElementById('sum-user')?.value || '';
+  const fFrom = document.getElementById('sum-from')?.value || '';
+  const fTo = document.getElementById('sum-to')?.value || '';
+  const wrap = document.getElementById('summary-content');
+  if (!fFrom || !fTo) { wrap.innerHTML = '<div class="empty-state"><div class="icon">📅</div><p>ກະລຸນາເລືອກໄລຍະເວລາ</p></div>'; return; }
+
+  const targetUsers = fUser ? allUsers.filter(u => u.id === fUser) : users;
+
+  if (targetUsers.length === 0) {
+    wrap.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text3)">ບໍ່ມີຂໍ້ມູນພະນັກງານ</div>';
+    return;
+  }
+
+  // Use global schedule for overall stats display (header)
+  const scGlobal = getSchedule();
+
+  // Build list of working days in range
+  function getWorkingDays(from, to, sc) {
+    const days = [];
+    let d = new Date(from + 'T00:00:00');
+    const end = new Date(to + 'T00:00:00');
+    while (d <= end) {
+      const dow = String(d.getDay());
+      if (!sc.offDays.includes(dow)) {
+        days.push(d.toISOString().slice(0,10));
+      }
+      d.setDate(d.getDate()+1);
+    }
+    return days;
+  }
+
+  const workDays = getWorkingDays(fFrom, fTo, scGlobal);
+
+  const rows = targetUsers.map(u => {
+    const uSc = getSchedule(u.id);
+    const uInMins = timeStrToMins(uSc.checkInTime);
+    const uOutMins = timeStrToMins(uSc.checkOutTime);
+    const uWorkDays = getWorkingDays(fFrom, fTo, uSc);
+    const recs = records.filter(r => r.userId === u.id && r.date >= fFrom && r.date <= fTo);
+    let absentDays = 0, lateMins = 0, overtimeMins = 0, totalWorkedMins = 0;
+
+    uWorkDays.forEach(day => {
+      const rec = recs.find(r => r.date === day);
+      if (!rec) { absentDays++; return; }
+
+      const ciDate = new Date(rec.checkIn);
+      const ciMins = ciDate.getHours()*60 + ciDate.getMinutes();
+      if (ciMins > uInMins) lateMins += (ciMins - uInMins);
+
+      if (rec.checkOut) {
+        const coDate = new Date(rec.checkOut);
+        const coMins = coDate.getHours()*60 + coDate.getMinutes();
+        const actualWork = coMins - ciMins;
+        totalWorkedMins += Math.max(0, actualWork);
+        if (coMins > uOutMins) overtimeMins += (coMins - uOutMins);
+      }
+    });
+
+    return { u, uSc, absentDays, lateMins, overtimeMins, totalWorkedMins, checkedDays: recs.length };
+  });
+
+  // Summary stats
+  const totalAbsent = rows.reduce((s,r)=>s+r.absentDays,0);
+  const totalLate = rows.reduce((s,r)=>s+r.lateMins,0);
+  const totalOT = rows.reduce((s,r)=>s+r.overtimeMins,0);
+
+  wrap.innerHTML = `
+    <div class="stats-grid" style="margin-bottom:1rem">
+      <div class="stat-card blue"><div class="s-label">ວັນເຮັດວຽກໃນຊ່ວງ</div><div class="s-value">${workDays.length}</div><div class="s-sub">ວັນ</div></div>
+      <div class="stat-card red"><div class="s-label">ຂາດ (ລວມ)</div><div class="s-value">${totalAbsent}</div><div class="s-sub">ຄັ້ງ</div></div>
+      <div class="stat-card orange"><div class="s-label">ມາຊ້າ (ລວມ)</div><div class="s-value">${totalLate}</div><div class="s-sub">ນາທີ</div></div>
+      <div class="stat-card green"><div class="s-label">ລ່ວງເວລາ (ລວມ)</div><div class="s-value">${totalOT}</div><div class="s-sub">ນາທີ</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <h3>📈 ສະຫຼຸບລາຍຄົນ — ${fFrom} ຫາ ${fTo}</h3>
+        <span style="font-size:0.78rem;color:var(--text3)">ເຂົ້າ ${scGlobal.checkInTime} | ອອກ ${scGlobal.checkOutTime}</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="record-table">
+          <thead>
+            <tr>
+              <th>ພະນັກງານ</th>
+              <th>ວັນທີ່ມາ</th>
+              <th>ຂາດ (ວັນ)</th>
+              <th>ມາຊ້າ (ນທ)</th>
+              <th>ລ່ວງເວລາ (ນທ)</th>
+              <th>ເວລາເຮັດວຽກ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(({u, absentDays, lateMins, overtimeMins, totalWorkedMins, checkedDays}) => {
+              const h = Math.floor(totalWorkedMins/60), m = totalWorkedMins%60;
+              return `<tr>
+                <td><b>${u.name}</b></td>
+                <td><span class="badge badge-success">${checkedDays} ວັນ</span></td>
+                <td>${absentDays > 0 ? `<span class="badge badge-danger">${absentDays} ວັນ</span>` : `<span class="badge badge-success">0</span>`}</td>
+                <td>${lateMins > 0 ? `<span class="badge badge-warning">${lateMins} ນທ</span>` : `<span style="color:var(--success)">✓ 0</span>`}</td>
+                <td>${overtimeMins > 0 ? `<span class="badge badge-info">${overtimeMins} ນທ</span>` : '<span style="color:var(--text3)">0</span>'}</td>
+                <td style="font-weight:600">${h}ຊມ ${m}ນທ</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-card" style="margin-top:0">
+      <div class="section-header"><h3>📋 ລາຍລະອຽດລາຍວັນ</h3></div>
+      <div style="overflow-x:auto">
+        <table class="record-table">
+          <thead>
+            <tr>
+              <th>ພະນັກງານ</th>
+              <th>ວັນທີ</th>
+              <th>ເຂົ້າ</th>
+              <th>ອອກ</th>
+              <th>ມາຊ້າ (ນທ)</th>
+              <th>ລ່ວງເວລາ (ນທ)</th>
+              <th>ສະຖານະ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(() => {
+              const detailRows = [];
+              targetUsers.forEach(u => {
+                const uSc2 = getSchedule(u.id);
+                const uInMins2 = timeStrToMins(uSc2.checkInTime);
+                const uOutMins2 = timeStrToMins(uSc2.checkOutTime);
+                const uWorkDays2 = getWorkingDays(fFrom, fTo, uSc2);
+                uWorkDays2.forEach(day => {
+                  const rec = records.find(r => r.userId === u.id && r.date === day);
+                  if (!rec) {
+                    detailRows.push(`<tr>
+                      <td><b>${u.name}</b></td>
+                      <td>${day}</td>
+                      <td>-</td><td>-</td><td>-</td><td>-</td>
+                      <td><span class="badge badge-danger">ຂາດ</span></td>
+                    </tr>`);
+                    return;
+                  }
+                  const ciDate = new Date(rec.checkIn);
+                  const ciMins = ciDate.getHours()*60+ciDate.getMinutes();
+                  const late = Math.max(0, ciMins - uInMins2);
+                  let ot = 0;
+                  if (rec.checkOut) {
+                    const coDate = new Date(rec.checkOut);
+                    ot = Math.max(0, coDate.getHours()*60+coDate.getMinutes() - uOutMins2);
+                  }
+                  const statusBadge = !rec.checkOut
+                    ? `<span class="badge badge-info">ກຳລັງເຮັດວຽກ</span>`
+                    : late > 0
+                    ? `<span class="badge badge-warning">ມາຊ້າ</span>`
+                    : `<span class="badge badge-success">ປົກກະຕິ</span>`;
+                  detailRows.push(`<tr>
+                    <td><b>${u.name}</b></td>
+                    <td>${day}</td>
+                    <td style="color:var(--success);font-weight:600">${fmtTime(rec.checkIn)}</td>
+                    <td style="color:var(--danger);font-weight:600">${rec.checkOut ? fmtTime(rec.checkOut) : '-'}</td>
+                    <td>${late > 0 ? `<span style="color:var(--warning);font-weight:700">${late} ນທ</span>` : '<span style="color:var(--success)">-</span>'}</td>
+                    <td>${ot > 0 ? `<span style="color:#5C6BC0;font-weight:700">${ot} ນທ</span>` : '-'}</td>
+                    <td>${statusBadge}</td>
+                  </tr>`);
+                });
+              });
+              return detailRows.join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:2rem">ບໍ່ມີຂໍ້ມູນ</td></tr>';
+            })()}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+
+// Auto login check
+window.onload = () => {
+  const remembered = localStorage.getItem('emp_remembered');
+  if (remembered) {
+    try {
+      const saved = JSON.parse(remembered);
+      const users = getUsers();
+      // ລອງຫາ user ດ້ວຍ id ກ່ອນ
+      let user = users.find(u => u.id === saved.id);
+      // ຖ້າຫາດ້ວຍ id ບໍ່ເຈີ, ລອງໃຊ້ username+password ສຳຮອງ
+      if (!user && saved.username && saved.password) {
+        user = users.find(u => u.username === saved.username && u.password === saved.password);
+      }
+      if (user) {
+        // ຟື້ນຟູ checkbox ໃຫ້ active
+        rememberMe = true;
+        const box = document.getElementById('remember-box');
+        if (box) {
+          box.style.background = 'var(--primary)';
+          box.style.borderColor = 'var(--primary)';
+          box.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+        }
+        enterApp(user);
+        return;
+      }
+    } catch(e) {
+      localStorage.removeItem('emp_remembered');
+    }
+  }
+  // No remembered session — show login normally
+};
+// ===== PWA: SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  const swCode = `
+const CACHE = 'checkin-v1';
+const FONTS = [
+  'https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap'
+];
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll(FONTS).catch(()=>{}))
+  );
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() => new Response('offline')))
+  );
+});
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+// ===== PWA: INSTALL PROMPT (Android) =====
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // ສະແດງ banner ຖ້າຍັງບໍ່ໄດ້ dismiss
+  if (!localStorage.getItem('pwa_dismissed')) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+
+document.getElementById('btn-install').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+    if (outcome === 'accepted') localStorage.setItem('pwa_installed', '1');
+  }
+});
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('pwa_dismissed', '1');
+}
+
+// iOS: ສະແດງ instructions ຖ້າ Safari ແລະ ຍັງບໍ່ໄດ້ install
+window.addEventListener('load', () => {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIos && !isStandalone && !localStorage.getItem('ios_hint_shown')) {
+    setTimeout(() => {
+      const banner = document.getElementById('install-banner');
+      banner.querySelector('.install-text').innerHTML = `
+        <strong>📲 ຕິດຕັ້ງໃສ iPhone</strong>
+        ກົດ <b>Share ⬆</b> → <b>"Add to Home Screen"</b>
+      `;
+      banner.querySelector('#btn-install').style.display = 'none';
+      banner.classList.add('show');
+      localStorage.setItem('ios_hint_shown', '1');
+    }, 2000);
+  }
+});
+</script>
+</body>
+</html>
